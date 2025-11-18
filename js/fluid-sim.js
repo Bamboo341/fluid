@@ -106,7 +106,7 @@ class FluidSimulation {
         }
 
         // 移流
-        this.advect(this.velocity, this.velocity, dt, this.config.velocityDissipation);
+        this.advect(this.velocity, this.velocity, dt, this.config.velocityDissipation, simRes);
 
         // 発散を計算
         this.computeDivergence();
@@ -120,7 +120,7 @@ class FluidSimulation {
         // 染料の移流
         const dyeRes = this.config.dyeResolution;
         gl.viewport(0, 0, dyeRes, dyeRes);
-        this.advect(this.dye, this.dye, dt, this.config.dyeDissipation);
+        this.advect(this.dye, this.dye, dt, this.config.dyeDissipation, dyeRes);
     }
 
     /**
@@ -157,14 +157,15 @@ class FluidSimulation {
      * @param {Object} source - 参照する場
      * @param {number} dt
      * @param {number} dissipation
+     * @param {number} resolution - テクスチャの解像度
      */
-    advect(target, source, dt, dissipation) {
+    advect(target, source, dt, dissipation, resolution) {
         const gl = this.gl;
         const program = this.programs.advection;
 
         gl.useProgram(program);
 
-        const texelSize = 1.0 / this.config.simResolution;
+        const texelSize = 1.0 / resolution;
         gl.uniform2f(gl.getUniformLocation(program, 'u_texelSize'), texelSize, texelSize);
         gl.uniform1f(gl.getUniformLocation(program, 'u_dt'), dt);
         gl.uniform1f(gl.getUniformLocation(program, 'u_dissipation'), dissipation);
